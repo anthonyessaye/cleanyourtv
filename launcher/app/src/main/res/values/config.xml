@@ -517,6 +517,9 @@
     <integer name="bing_dim">35</integer>
     <bool name="top_weather">true</bool>
     <bool name="weather_fahrenheit">false</bool>
+    <!-- Local addition: top_power, a line under the weather with Home Assistant entities (the breaker box's power
+         meter). Off until launcher/ha-power.sh pushes the server, token and entity ids; see TopPower. -->
+    <bool name="top_power">true</bool>
     <!-- OK on the weather line opens this app (the Weather add-on); empty or missing makes the line plain text. -->
     <string name="weather_app" translatable="false">io.github.sumyabazar1.weather</string>
 

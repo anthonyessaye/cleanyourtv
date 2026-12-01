@@ -266,32 +266,10 @@
                             android:includeFontPadding="false"
                             android:visibility="gone" />
 
-                        <!-- Local addition: current weather (TopWeather), above the date. -->
-                        <TextView
-                            android:id="@+id/weatherLine"
-                            android:gravity="left"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="-10dp"
-                            android:layout_marginBottom="2dp"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:background="@drawable/weather_line_bg"
-                            android:focusable="true"
-                            android:clickable="true"
-                            android:singleLine="true"
-                            android:ellipsize="end"
-                            android:textColor="@drawable/pill_text"
-                            android:textSize="17sp"
-                            android:fontFamily="@string/font_regular"
-                            android:letterSpacing="0.02"
-                            android:includeFontPadding="false"
-                            android:visibility="gone" />
-
+                        <!-- Local addition: the date (and lunar date) on top, above the weather and the breaker box. -->
                         <TextClock
                             android:id="@+id/date"
+                            android:layout_marginBottom="8dp"
                             android:gravity="left"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -322,6 +300,31 @@
                             android:letterSpacing="0.14"
                             android:textAllCaps="true"
                             android:visibility="gone" />
+
+                        <!-- Local addition: current weather (TopWeather), under the date. -->
+                        <TextView
+                            android:id="@+id/weatherLine"
+                            android:gravity="left"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="-10dp"
+                            android:layout_marginBottom="2dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:background="@drawable/weather_line_bg"
+                            android:focusable="true"
+                            android:clickable="true"
+                            android:singleLine="true"
+                            android:ellipsize="end"
+                            android:textColor="@drawable/pill_text"
+                            android:textSize="17sp"
+                            android:fontFamily="@string/font_regular"
+                            android:letterSpacing="0.02"
+                            android:includeFontPadding="false"
+                            android:visibility="gone" />
+
                     </LinearLayout>
                 </LinearLayout>
 
@@ -436,4 +439,69 @@
         android:layout_height="10dp"
         android:alpha="0"
         android:importantForAccessibility="no" />
+
+    <!-- Local addition: the breaker box (TopPower), a glass card in the top right under the pills, kept out of the
+         header's layout so it never moves the apps. MainActivity places it under the pills; OK opens the Power screen. -->
+    <LinearLayout
+        android:id="@+id/powerCard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:minWidth="300dp"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp"
+        android:background="@drawable/power_card_bg"
+        android:focusable="true"
+        android:clickable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="true">
+
+            <TextView
+                android:id="@+id/powerTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="24sp"
+                android:fontFamily="@string/font_medium"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/powerSource"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:gravity="end"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textColor="#B3FFFFFF"
+                android:textSize="14sp"
+                android:fontFamily="@string/font_regular"
+                android:letterSpacing="0.02"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/powerDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="#26FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/powerList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
 </FrameLayout>

@@ -147,6 +147,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private WallpaperPlayer wallpaperPlayer;
     /** Local addition: weather above the date (TopWeather); null when top_weather is off or no location is set. */
     private TopWeather topWeather;
+    /** Local addition: Home Assistant power line under the weather (TopPower); null when top_power is off. */
+    private TopPower topPower;
     private GlassView glass;
     private View ambient;
     private TextView heroName;
@@ -523,6 +525,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             topWeather = new TopWeather(this, findViewById(R.id.weatherLine), lat, lon,
                     getResources().getBoolean(R.bool.weather_fahrenheit));
         }
+        if (getResources().getBoolean(R.bool.top_power)) topPower = new TopPower(this, findViewById(R.id.powerCard),
+                findViewById(R.id.powerTotal), findViewById(R.id.powerSource), findViewById(R.id.powerDivider),
+                findViewById(R.id.powerList));
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
@@ -926,6 +931,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                // Local addition: the breaker card sits under the pills; Up from it comes back to this pill.
+                if (powerCardShown()) {
+                    pillAbovePowerCard = v;
+                    findViewById(R.id.powerCard).requestFocus();
+                    return true;
+                }
                 // Back to the dock tile Up came from, not wherever the focus finder lands.
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
@@ -942,6 +953,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
         setUpWeatherLine(btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton());
+        setUpPowerCard(btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton());
+        arrangeHeader();
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
@@ -1170,6 +1183,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.update();
         wallpaperPlayer.start();
         if (topWeather != null) topWeather.start();
+        if (topPower != null) topPower.start();
         refreshBing();
         handler.postDelayed(minuteTick, MINUTE_MS);
         if (festive && lamp != null) {
@@ -1390,6 +1404,155 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
     }
 
+    /**
+     * Local addition: the header as this TV has it. The date takes the greeting's place above the clock (the greeting
+     * is hidden); the power pill and the breaker lines stand beside the clock, from its top; the weather moves under
+     * the clock; the pills (Inputs, Wi-Fi, Settings) sit at the top. Only while the date column is in the clock's row
+     * (not date_below_clock). Margins are recomputed on layout and only applied when they change, so this cannot loop.
+     */
+    private void arrangeHeader() {
+        TextView greeting = findViewById(R.id.greeting);
+        TextView date = findViewById(R.id.date);
+        TextView weather = findViewById(R.id.weatherLine);
+        View clock = findViewById(R.id.clock);
+        View clockRow = (View) clock.getParent();
+        View column = (View) date.getParent();
+        if (greeting == null || weather == null || column.getParent() != clockRow) return;
+        LinearLayout block = (LinearLayout) clockRow.getParent();
+        for (android.view.ViewParent p = column.getParent(); p instanceof ViewGroup && p != root; p = p.getParent()) {
+            ((ViewGroup) p).setClipChildren(false);
+            ((ViewGroup) p).setClipToPadding(false);
+        }
+        // The line between the clock and the date column ends at the clock's bottom, under nothing now: hide it.
+        findViewById(R.id.clockDivider).setVisibility(View.GONE);
+        // The date replaces the greeting on the line above the clock.
+        LinearLayout.LayoutParams glp = (LinearLayout.LayoutParams) greeting.getLayoutParams();
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dlp.setMarginStart(glp.getMarginStart());
+        dlp.bottomMargin = Math.round(4 * density);
+        ((ViewGroup) column).removeView(date);
+        block.addView(date, block.indexOfChild(greeting), dlp);
+        greeting.setVisibility(View.GONE);
+        // The power pill and the breaker lines from the top of the clock's row.
+        LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) column.getLayoutParams();
+        clp.gravity = Gravity.TOP;
+        clp.topMargin = 0;
+        clp.bottomMargin = 0;
+        column.setLayoutParams(clp);
+        // The weather leaves the date column for its own line under the clock's row, pulled up under the clock.
+        ViewGroup.LayoutParams wlp = weather.getLayoutParams();
+        ((ViewGroup) weather.getParent()).removeView(weather);
+        block.addView(weather, block.indexOfChild(clockRow) + 1, wlp);
+        // The pills at the top of the header, not on its bottom line.
+        LinearLayout buttons = findViewById(R.id.topButtons);
+        RelativeLayout.LayoutParams blp = (RelativeLayout.LayoutParams) buttons.getLayoutParams();
+        blp.addRule(RelativeLayout.ALIGN_TOP, R.id.leftBlock);
+        blp.removeRule(RelativeLayout.ALIGN_BOTTOM);
+        blp.topMargin = 0;
+        blp.bottomMargin = 0;
+        buttons.setLayoutParams(blp);
+        int gap = Math.round(6 * density);
+        View.OnLayoutChangeListener align = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (column.getParent() != clockRow) return;
+            if (clock.getHeight() > 0) {
+                LinearLayout.LayoutParams w = (LinearLayout.LayoutParams) weather.getLayoutParams();
+                int under = clock.getBottom() + gap - clockRow.getHeight();
+                int maxWidth = Math.max(clock.getWidth(), block.getWidth() - w.leftMargin);
+                if (w.topMargin != under) {
+                    w.topMargin = under;
+                    weather.setLayoutParams(w);
+                }
+                if (weather.getMaxWidth() != maxWidth) weather.setMaxWidth(maxWidth);
+            }
+        };
+        block.addOnLayoutChangeListener(align);
+    }
+
+    /** Local addition: the pill Down left for the breaker card, where Up goes back to. */
+    private View pillAbovePowerCard;
+
+    /** Local addition: the Home breaker card (TopPower) is on screen and not faded out by a scrolled grid. */
+    private boolean powerCardShown() {
+        View card = findViewById(R.id.powerCard);
+        return topPower != null && topPower.shown() && card != null && card.getAlpha() > 0.5f;
+    }
+
+    /**
+     * Local addition: the breaker card floats in the top right under the pills, outside the header's layout so it never
+     * moves the apps; it follows the pills whenever they move. OK opens the Power screen; Up goes back to the pill it
+     * came from, Left to the weather, Down to the dock.
+     */
+    private void setUpPowerCard(View firstPill) {
+        View card = findViewById(R.id.powerCard);
+        View buttons = findViewById(R.id.topButtons);
+        if (card == null || buttons == null) return;
+        int gap = Math.round(14 * density);
+        int[] at = new int[2], rootAt = new int[2];
+        View.OnLayoutChangeListener place = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (buttons.getWidth() == 0 || root.getWidth() == 0) return;
+            buttons.getLocationInWindow(at);
+            root.getLocationInWindow(rootAt);
+            // From the first shown pill's left edge to the last one's right edge, not the row's padding.
+            ViewGroup row = (ViewGroup) buttons;
+            int first = -1, last = -1;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (row.getChildAt(i).getVisibility() != View.VISIBLE) continue;
+                if (first < 0) first = i;
+                last = i;
+            }
+            int left = first < 0 ? 0 : row.getChildAt(first).getLeft();
+            int right = last < 0 ? buttons.getWidth() : row.getChildAt(last).getRight();
+            int top = at[1] - rootAt[1] + Math.round(buttons.getTranslationY()) + buttons.getHeight() + gap;
+            int end = root.getWidth() - (at[0] - rootAt[0] + right);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) card.getLayoutParams();
+            int width = right - left;
+            if (lp.topMargin == top && lp.rightMargin == end && lp.width == width) return;
+            lp.topMargin = top;
+            lp.rightMargin = end;
+            lp.width = width;
+            card.setLayoutParams(lp);
+        };
+        buttons.addOnLayoutChangeListener(place);
+        root.addOnLayoutChangeListener(place);
+        // The card hangs over the top of the grid: fade it out as the rows scroll up under it, back at the first row.
+        float fade = 96 * density;
+        grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView rv, int dx, int dy) {
+                float alpha = 1f - Math.min(1f, rv.computeVerticalScrollOffset() / fade);
+                card.setAlpha(alpha);
+                card.setFocusable(alpha > 0.5f);
+            }
+        });
+        card.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(this, PowerActivity.class));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                android.util.Log.w("TvHome.Power", "cannot open the Power screen: " + e);
+            }
+        });
+        card.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+            switch (keyCode) {
+                case KeyEvent.KEYCODE_DPAD_UP:
+                    (pillAbovePowerCard != null && pillAbovePowerCard.isShown() ? pillAbovePowerCard : firstPill)
+                            .requestFocus();
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_DOWN:
+                    focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT:
+                    if (weatherLineFocusable()) findViewById(R.id.weatherLine).requestFocus();
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    return true;
+                default:
+                    return false;
+            }
+        });
+    }
+
     /** Local addition: fetch Bing's recent images when due, and hand a changed collection to the wallpaper player. */
     private void refreshBing() {
         if (!getResources().getBoolean(R.bool.bing_wallpapers)) return;
@@ -1417,6 +1580,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         if (topWeather != null) topWeather.stop();
+        if (topPower != null) topPower.stop();
         stopAmbientAnimation();
         hero.animate().cancel();
         ambient.animate().cancel();
@@ -1504,6 +1668,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         wallpaperPlayer.close();
         if (topWeather != null) topWeather.close();
+        if (topPower != null) topPower.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) tim.unregisterCallback(inputCallback);

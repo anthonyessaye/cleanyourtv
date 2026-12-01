@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local addition: Home Assistant usually answers at http://<board ip>:8123 on the home network, so plain HTTP is
+     allowed for TopPower. Open-Meteo and Bing are still fetched over https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

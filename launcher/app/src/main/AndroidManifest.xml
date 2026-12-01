@@ -72,7 +72,9 @@
         <provider android:authorities="com.skyworth.tv.sdk.provider" />
     </queries>
 
+    <!-- Local addition: networkSecurityConfig lets TopPower read Home Assistant over plain http on the home network. -->
     <application
+        android:networkSecurityConfig="@xml/network_security_config"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
@@ -182,6 +184,15 @@
         <!-- The same clock, started by Home itself after home_idle_clock_minutes without input. -->
         <activity
             android:name=".ClockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- Local addition: the breaker box details, opened with OK on the Home power pill (PowerActivity). noHistory:
+             it lives in Home's task, so without it the Home key brought it back instead of Home. -->
+        <activity
+            android:name=".PowerActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
