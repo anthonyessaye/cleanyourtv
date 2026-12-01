@@ -53,6 +53,12 @@ def q(path):
 
 
 def main():
+    # The verified copy is already on the TV when its success line includes the rename refusal.
+    # A console that cannot encode that text must not turn a completed upload into a failed run.
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
     args = sys.argv[1:]
     # -h/--help is a reader asking for this note, not an argument the run cannot use: tv.py, check.py,
     # theme_restart.py, blocky_wallpapers.py and scenes_wallpapers.py answer it at 0 with the note on
@@ -161,6 +167,14 @@ def main():
         sys.stderr.write(f"refusing remote path {remote!r}: verification needs a {verify_size}-byte "
                          f"shell command at this transport's {command_limit}-byte command limit. "
                          "Use a shorter remote path. Nothing was sent to the TV.\n")
+        dev.close()
+        return 2
+    # A folder at the target took the whole transfer: `mv -f` put the file inside it under the staging
+    # name (<folder>/<name>.part) and the run said the copy was on the TV. Asked before the try, so a
+    # refusal leaves no staging cleanup behind it.
+    if "isdir" in dev.shell(f"[ -d {q(remote)} ] && echo isdir").split():
+        sys.stderr.write(f"refusing remote path {remote!r}: it is a folder on the TV. Give the file's own "
+                         f"name, e.g. {remote}/<name>. Nothing was sent to the TV.\n")
         dev.close()
         return 2
     try:

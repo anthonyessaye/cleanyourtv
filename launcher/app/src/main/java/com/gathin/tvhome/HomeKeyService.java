@@ -70,6 +70,12 @@ public class HomeKeyService extends AccessibilityService {
     private BroadcastReceiver unlockReceiver;
     /** The stock launcher's HOME activities (stock_home_redirect), disabled ones included. */
     private final Set<String> stockHome = new HashSet<>();
+    /** Categories a vendor home may declare instead of CATEGORY_HOME; Coocaa OS uses the last two (#1351). */
+    static final String[] STOCK_HOME_CATEGORIES = {
+            Intent.CATEGORY_HOME,
+            "android.intent.category.HOME.CC",
+            "android.intent.category.HOME.CC_MAIN",
+    };
     /** stock_home_redirect, the stock launcher's package. */
     private String stockHomePackage = "";
     /** power_on_home: the Live TV package to send back to Home, empty when off; armed until this uptime or a key. */
@@ -138,6 +144,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onDestroy() {
         if (running == this) running = null;
+        handler.removeCallbacks(recheckRedirect);
         RemoteKeys.frontPackage = "";
         RemoteKeys.release(this);
         stopWaitingForUnlock();
@@ -204,10 +211,24 @@ public class HomeKeyService extends AccessibilityService {
         stockHome.clear();
         stockHomePackage = config.stockHomeRedirect;
         if (!config.stockHomeRedirect.isEmpty()) {
-            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(config.stockHomeRedirect);
-            for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS)) {
-                stockHome.add(ri.activityInfo.name);
+            // Coocaa OS declares its home under HOME.CC / HOME.CC_MAIN and never under CATEGORY_HOME, so a
+            // CATEGORY_HOME-only lookup comes back empty and the whole redirect silently does nothing (#1351).
+            for (String category : STOCK_HOME_CATEGORIES) {
+                Intent home = new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(config.stockHomeRedirect);
+                for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                    stockHome.add(ri.activityInfo.name);
+                }
             }
+            // The activity the firmware actually shows at boot may declare no home category at all; on Coocaa
+            // it is named only by persist.service.homepage.cls, paired with persist.service.homepage.pkg
+            // (#1351). Add it only when that package is the stock package: the class itself
+            // (com.coocaa.homepage.vast.HomePageActivity) does not start with the stock package
+            // (com.tianci.movieplatform), so a class-prefix check would miss it.
+            String bootHome = bootHomeActivity(
+                    systemProperty("persist.service.homepage.pkg"),
+                    systemProperty("persist.service.homepage.cls"),
+                    config.stockHomeRedirect);
+            if (!bootHome.isEmpty()) stockHome.add(bootHome);
         }
         // power_on_home, off by default. Not with boot_to_live_tv, or with Live TV picked as the Open on start app:
         // those open Live TV on purpose at boot.
@@ -339,7 +360,60 @@ public class HomeKeyService extends AccessibilityService {
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
         CharSequence cls = event.getClassName();
-        if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) openHome();
+        if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) {
+            redirectFromStockHome();
+        } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
+            // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
+            otherWindowSinceRedirect = true;
+        }
+    }
+
+    /** A view or dialog of the stock launcher, not one of its activities: its home screen is still what is in front. */
+    private boolean isStockHomePanel(CharSequence pkg, CharSequence cls) {
+        if (pkg == null || cls == null || !stockHomePackage.contentEquals(pkg)) return false;
+        try {
+            getPackageManager().getActivityInfo(new ComponentName(stockHomePackage, cls.toString()), 0);
+            return false;
+        } catch (PackageManager.NameNotFoundException notAnActivity) {
+            return true;
+        }
+    }
+
+    private boolean isOwnHome(CharSequence pkg, CharSequence cls) {
+        return pkg != null && cls != null && getPackageName().contentEquals(pkg)
+                && MainActivity.class.getName().contentEquals(cls);
+    }
+
+    /** stock_home_redirect: how long after a redirect the helper looks again, and how many times at most. */
+    static final long REDIRECT_RECHECK_MS = 1200L;
+    static final int REDIRECT_RECHECKS = 2;
+    private int rechecksLeft;
+    private boolean otherWindowSinceRedirect;
+    private final Runnable recheckRedirect = this::recheckRedirect;
+
+    /** stock_home_redirect: open this launcher, then look again shortly after. Google TV's launcherx restarts its
+     *  own home screen when it has been in the background for a while ("Background timeout reached, starting home
+     *  intent"), a few milliseconds after the Home key brought it up; that start can land just after the redirect
+     *  and before this launcher's window is active, and then no window event comes for it (Sony XR-55X90K). */
+    private void redirectFromStockHome() {
+        if (running != this) return; // the Home key's delayed post, after onDestroy
+        otherWindowSinceRedirect = false;
+        rechecksLeft = REDIRECT_RECHECKS;
+        openHome();
+        handler.removeCallbacks(recheckRedirect);
+        handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
+    }
+
+    private void recheckRedirect() {
+        if (!redirectAgain(MainActivity.inFront, otherWindowSinceRedirect, rechecksLeft)) return;
+        rechecksLeft--;
+        openHome();
+        handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
+    }
+
+    /** Again only while Home is not in front and nothing but the stock home or Home itself came up meanwhile. */
+    static boolean redirectAgain(boolean homeInFront, boolean otherWindowSince, int rechecksLeft) {
+        return !homeInFront && !otherWindowSince && rechecksLeft > 0;
     }
 
     /** How long power_on_home stays armed after the screen turns on without a reboot. */
@@ -372,6 +446,16 @@ public class HomeKeyService extends AccessibilityService {
 
     static boolean stillArmed(long now, long armedUntil) {
         return now < armedUntil;
+    }
+
+    /** power_on_home: a key on Home hands the TV to the user too. With key_filter false this service sees no keys,
+     *  so an input picked from the Inputs menu was sent back to Home until the window ran out. */
+    static void keyOnHome() {
+        HomeKeyService service = running;
+        if (service == null) return;
+        service.powerOnUntil = 0;
+        // Home has the keys, so the redirect worked; what the key opens may send its window event late (an HDMI input).
+        service.handler.removeCallbacks(service.recheckRedirect);
     }
 
     /** The settings menu offers Restart only while this helper is bound: it opens the system power menu. */
@@ -412,6 +496,27 @@ public class HomeKeyService extends AccessibilityService {
         return boot >= 0 && boot != lastBoot && uptimeMs < BOOT_WINDOW_MS;
     }
 
+    /** The boot home activity named by the firmware's persist.service.homepage pair, or "" when it names
+     *  none for this stock package. The package property is the check, not the class prefix: a vendor
+     *  home class need not live under its package (Coocaa: com.coocaa.homepage.vast.HomePageActivity vs
+     *  com.tianci.movieplatform, #1351). */
+    static String bootHomeActivity(String homepagePkg, String homepageCls, String stockPackage) {
+        if (homepagePkg == null || homepageCls == null || stockPackage == null) return "";
+        if (homepagePkg.isEmpty() || homepageCls.isEmpty()) return "";
+        return homepagePkg.equals(stockPackage) ? homepageCls : "";
+    }
+
+    /** android.os.SystemProperties is hidden but readable; empty when this firmware refuses it. */
+    private static String systemProperty(String key) {
+        try {
+            Object value = Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, key);
+            return value == null ? "" : value.toString();
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return "";
+        }
+    }
+
     /** Lets the system see the key, so a long press still does what the firmware gives it. */
     private static final long HOME_KEY_DELAY_MS = 250;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -424,7 +529,7 @@ public class HomeKeyService extends AccessibilityService {
     private void redirectHomeKey(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()
                 && isShortPress(event.getDownTime(), event.getEventTime(), ViewConfiguration.getLongPressTimeout())) {
-            handler.postDelayed(this::openHome, HOME_KEY_DELAY_MS);
+            handler.postDelayed(this::redirectFromStockHome, HOME_KEY_DELAY_MS);
         }
     }
 

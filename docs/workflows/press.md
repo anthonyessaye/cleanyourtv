@@ -4,7 +4,10 @@
 
 1. Add a row `| Outlet | [Headline](<url>) | Date |` to the right country section of `docs/PRESS.md`, in the
    headline's own language. The link must open and show the article: no syndicated copies, no auto-generated
-   listings, nothing that cannot be checked.
+   listings, nothing that cannot be checked. One row per article: an outlet often publishes its own short link
+   to an article it already lists (`?p=<id>` on WordPress sites, `?cod=<id>`, `/article<id>.html`), and a second
+   row for that address counts one article twice - a short link redirects to the permalink, so put the
+   permalink in the row that is already there.
 2. Update the counts in every place `tests/test_press_counts.py` checks: the `docs/PRESS.md` intro line, its
    index line, the card's alt text in every `README*.md` that shows `docs/card.jpg` - today `README.md` ("and N
    more: N articles from N countries"), the Dutch `README.nl.md` ("nog N media: N artikelen uit N landen") and
@@ -14,7 +17,7 @@
    `tools/readme_featured.py`. Every page shows the same picture, so a translation that copies it states the
    same numbers in its own words: the pages named here are the ones that carry it today, not the rule.
    The end of each page's story section repeats the three numbers once more, in prose ("The coverage:
-   <articles> articles from <countries> countries and <videos> videos on YouTube and Bilibili, all in
+   `<articles>` articles from `<countries>` countries and `<videos>` videos on YouTube and Bilibili, all in
    `docs/PRESS.md`"), and the same test reads that sentence too: the page states the count twice, once in
    the card's alt text and once in that sentence, so a reader who sees one number in the picture and
    another in the story section is looking at a page that was half updated. Leave the counts out of the
@@ -29,13 +32,13 @@
    published on the 31st.
    `tests/test_press_as_of_date.py` reads that parenthetical in each page's own words, off every page whose
    story paragraph carries the link, so a translation that copies the sentence is read the day it lands; a
-   page that writes none is not judged. That paragraph is also
-   read on the five front pages that have it without the card:
-   `README.pt-BR.md`, the Hebrew `README.he.md`, the Uzbek `README.uz.md`, the French `README.fr.md` and the
-   Spanish `README.es.md` show no `docs/card.jpg`, so their numbers are held to `README.md`'s alt text and to
-   `docs/PRESS.md` on their own, and their coverage clause has to open with a colon like the others ("A
-   repercussão: 412 artigos ...", "סיקור בתקשורת: 412 כתבות ...", "Matbuotdagi aks: 412 maqola ...", "La
-   couverture médiatique : 534 articles ..."), since that colon is what the reader cuts the three numbers at.
+   page that writes none is not judged. That paragraph is also read on the front pages that have it without
+   the card: `README.pt-BR.md`, the Hebrew `README.he.md`, the Uzbek `README.uz.md`, the French
+   `README.fr.md`, the Spanish `README.es.md` and the Greek `README.el.md` show no `docs/card.jpg`, so their
+   numbers are held to `README.md`'s alt text and to `docs/PRESS.md` on their own, and their coverage clause
+   has to open with a colon like the others ("A repercussão: 412 artigos ...", "סיקור בתקשורת: 412 כתבות ...",
+   "Matbuotdagi aks: 412 maqola ...", "La couverture médiatique : 534 articles ..."), since that colon is
+   what the reader cuts the three numbers at.
    The Uzbek page dates them too ("(raqamlar 2026-yil 31-oktabr holatiga)"), the year before the day and the
    month in its own language, and the date check reads that shape like the other eight. A page counts as one
    of them by its paragraph, so a translation that copies the story without the picture is read without the

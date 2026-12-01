@@ -37,6 +37,7 @@ the core bigger or change how it behaves. You install an add-on only if you want
 | [Flock](flock/) | An interactive flocking simulation using separation, alignment and cohesion, controlled with the TV remote | CleanYourTV contributors | TCL 32S5K (Android TV 14) | None | <img src="flock/screenshot.jpg" width="240" alt="Flock on TCL Android TV"> |
 | [News screensaver](news-screensaver/) | Headlines from your own RSS and Atom feeds as the TV's screensaver and as a card, one at a time with source, age, a QR code to the article and Left/Right paging; feeds (with names), seconds per headline and idle time are set with `setup.sh` or on the TV | [@modist](https://github.com/modist) | Philips 2021/22 UHD Android TV (Android 11) | `INTERNET` | <img src="news-screensaver/screenshot.jpg" width="240" alt="News screensaver on a TV"> |
 | [Digital Rain](digital-rain/) | A Matrix-style screensaver: mirrored katakana and digits falling in green trails with bright heads, drawn on the TV with no network; the card starts it at once | [@dennis-oleary](https://github.com/dennis-oleary) | NVIDIA SHIELD Android TV Pro 2019 (Android TV 11) | None | <img src="digital-rain/screenshot.jpg" width="240" alt="Digital Rain on a TV"> |
+| [Winter Cabin](winter-cabin/) | A quiet cabin screensaver with falling snow, firelight and twinkling tree lights drawn on the TV; the card opens a full-screen preview | [@TylerBuza](https://github.com/TylerBuza) | Hisense SmartTV 4K FFM (Android TV 11) | None | <img src="winter-cabin/screenshot.jpg" width="240" alt="Winter Cabin screensaver on a TV"> |
 | [Bluetooth Toggle](bluetooth-toggle/) | For Android 12 and older (13 and newer do not let apps switch Bluetooth). A one-press Bluetooth switch: the tile turns Bluetooth off or on, a small panel says which, and Pair accessory is one press away | [@justin-newman](https://github.com/justin-newman) | Hisense 75U75N (hengshan), Google TV 12 | Bluetooth (`BLUETOOTH_CONNECT`) | <img src="bluetooth-toggle/screenshot.jpg" width="240" alt="Bluetooth Toggle on a TV"> |
 | [TV Inspector](tv-inspector/) | What the remote sends (key name, key code, scan code, device) and what the TV can play: display modes, HDR, video decoders, audio outputs and formats, input devices; every line also in logcat for a `tv.json` or a bug report | [@shaharukhs](https://github.com/shaharukhs) | Sansui TV (Skyworth eleonas, MediaTek MT9676), Android TV 14 | None | <img src="tv-inspector/screenshot.jpg" width="240" alt="TV Inspector on a TV"> |
 | [Game Day](game-day/) | Each team's next game on Home, counted down ("Puck drop in 2h 18m", then "Live now"), from calendar links you add: any team, any sport, no scores; one turn per team, rotating, with the theme's F1 weekend | [@justin-newman](https://github.com/justin-newman) | Hisense 75U75N (hengshan), Google TV 12 | `INTERNET` (your calendar links only) | <img src="game-day/screenshot.jpg" width="240" alt="Game Day on a TV"> |
@@ -46,6 +47,9 @@ the core bigger or change how it behaves. You install an add-on only if you want
 | [Koi Pond](koi-pond/) | A pixel-art koi pond seen from above as the screensaver and a card: koi and fry over a rippling, light-netted floor, lily pads and lotus, the time of day from the clock with fireflies after dark, rain now and then, and on the card OK starts a breathing guide (in 4 s, out 6 s) while arrows drop a pebble; drawn on the TV with no network | [@nottoobright](https://github.com/nottoobright) | TCL Smart TV Pro G08 (Google TV 14) | None | <img src="koi-pond/screenshot.jpg" width="240" alt="Koi Pond on a TV"> |
 | [Files card](files-card/) | A card for your file manager: OK opens Amaze File Manager, or another installed one (X-plore, Solid Explorer, FX, CX, Files by Google); it only starts the app | [@maxhayim](https://github.com/maxhayim) | MOKA R8G (Android 14) | None | <img src="files-card/screenshot.jpg" width="240" alt="Files card on a TV"> |
 | [Panchang](hindu-calendar/) | Today's Hindu panchang read at sunrise: tithi, nakshatra, yoga and karana with the time each ends, sunrise and sunset, the day's Rahu Kala, Yamaganda, Gulika and Abhijit, the month and day number in one of five regional calendars (north Indian, Gujarati, Marathi, Tamil, Bengali) for a city you pick, and a month grid with each day's tithi and nakshatra, worked out offline | [@Your-Voldemort](https://github.com/Your-Voldemort) | Noble Skiodo NS 2K SmartTV (Skyworth sunnyvale), Android TV 14 | None | <img src="hindu-calendar/screenshot.jpg" width="240" alt="Panchang on a TV"> |
+| [Hindi Panchang](hindi-panchang/) | Offline Hindu Lunar Panchang and Vikram Samvat calendar with 12 monthly artworks, 3D Moon orbs, Tithi, festivals, Suvichar, bundled cities, and manual coordinates | [@anujmishra11](https://github.com/anujmishra11) | Hisense 65U8G (Android TV 10) | None | <img src="hindi-panchang/screenshot.jpg" width="240" alt="Hindi Panchang on a TV"> |
+| [Floating Clock](floating-clock/) | A minimalist floating `HH:mm.ss` clock screensaver and card: the first five digits float gently in place and drift slowly upward only across a carry, while the last second digit flows continuously upward as a swaying, fading stream over a subtle ambient glow, drawn live on the TV with no network | [@shirui-liu](https://github.com/shirui-liu) | TCL Google TV (TCL C02_2K_GLB, Android 9) | None | <img src="floating-clock/screenshot.jpg" width="240" alt="Floating Clock on a TV"> |
+| [Releases](releases/) | Your Sonarr and Radarr on one screen: what was added last, what is released today and what comes in the next 7 days, with a link to the download queue: each download with its progress and time left, and each blocked import with its reason | [@Pauwelz](https://github.com/Pauwelz) | Sony XR-55X90J (BRAVIA_VH2_EU), Google TV 12 | `INTERNET` (your Sonarr and Radarr only; the API keys stay in the app's own storage) | <img src="releases/screenshot.jpg" width="240" alt="Releases on a TV"> |
 
 A widget, an info tile, a storage or smart-home card: if it can live as its own small app, it can live
 here. See the rules below.
@@ -116,7 +120,7 @@ TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py install weather
 ## Rules
 
 - **Its own app.** One folder per add-on, `addons/<name>/`, with its own Gradle project
-  (`settings.gradle`, `app/`), its own package name and its own README.
+  (`settings.gradle` or `settings.gradle.kts`, `app/`), its own package name and its own README.
 - **Only through the module-card spec.** An add-on never edits anything under `launcher/`, and
   `launcher/` never references `addons/`. If your idea needs a change inside the launcher, it isn't
   an add-on. Open an issue first instead.
@@ -127,6 +131,12 @@ TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py install weather
   so an add-on whose manifest asks for something the column leaves out is a bug in this page.
   The rules in [`docs/modules.md`](../docs/modules.md)
   apply: no telemetry without an opt-in, no ads, your own art.
+- **What the repo does not take.** An add-on built on an accessibility service, notification access, READ_LOGS, an overlay, a boot
+  receiver, WRITE_SECURE_SETTINGS, input injection or a LAN server stays out (the rule lives in
+  [`MAINTAINER.md`](../.github/maintainer/MAINTAINER.md)), and a design that needs one lives in its own repository, with one row in
+  [`SHOWCASE.md`](../SHOWCASE.md) instead. Network access is asked for in an issue or on the pull
+  request before the folder is written, and an add-on whose point is switching wireless debugging
+  back on is held rather than merged.
 - **Tested on a real TV.** Say which one in the README and in the table above.
 - **A screenshot.** `addons/<name>/screenshot.jpg`: the add-on on a real TV, its card in the grid or
   its own screen, as a JPEG, 16:9 (1280×720 is plenty) and under 300 KB, shown in the table's
