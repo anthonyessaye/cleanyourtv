@@ -30,7 +30,7 @@ android {
 
     // Local addition: per-device settings (weather location, dock, remote keys) are personal, so they live in
     // launcher/devices/<name>/res, which git ignores, and override values/config.xml in the release build:
-    //   ./gradlew -Pdevice=onn assembleRelease
+    //   ./gradlew -Pdevice=<name> assembleRelease
     // Without -Pdevice the build uses the neutral defaults in values/config.xml.
     def device = providers.gradleProperty('device').getOrNull()
     if (device != null) {
