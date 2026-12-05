@@ -32,9 +32,12 @@ android {
     // launcher/devices/<name>/res, which git ignores, and override values/config.xml in the release build:
     //   ./gradlew -Pdevice=<name> assembleRelease
     // Without -Pdevice the build uses the neutral defaults in values/config.xml.
+    // -PdeviceRes=<folder> does the same from any folder: tools/setup_tv.py writes the answers of one guided setup
+    // to a temporary folder, builds with it and deletes it, so nothing personal is kept.
     def device = providers.gradleProperty('device').getOrNull()
-    if (device != null) {
-        def deviceRes = rootProject.file("devices/${device}/res")
+    def deviceResPath = providers.gradleProperty('deviceRes').getOrNull()
+    def deviceRes = deviceResPath != null ? file(deviceResPath) : device != null ? rootProject.file("devices/${device}/res") : null
+    if (deviceRes != null) {
         if (!deviceRes.isDirectory()) throw new GradleException("No device settings in ${deviceRes}")
         sourceSets.release.res.srcDirs += deviceRes
     }
