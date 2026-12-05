@@ -28,6 +28,17 @@ android {
         }
     }
 
+    // Local addition: per-device settings (weather location, dock, remote keys) are personal, so they live in
+    // launcher/devices/<name>/res, which git ignores, and override values/config.xml in the release build:
+    //   ./gradlew -Pdevice=onn assembleRelease
+    // Without -Pdevice the build uses the neutral defaults in values/config.xml.
+    def device = providers.gradleProperty('device').getOrNull()
+    if (device != null) {
+        def deviceRes = rootProject.file("devices/${device}/res")
+        if (!deviceRes.isDirectory()) throw new GradleException("No device settings in ${deviceRes}")
+        sourceSets.release.res.srcDirs += deviceRes
+    }
+
     packagingOptions {
         resources {
             // Kotlin metadata pulled in by AndroidX's dependencies. This launcher is plain Java and never reads it;

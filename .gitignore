@@ -21,3 +21,6 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Per-device launcher settings (location, dock, remote keys): personal, never committed. See launcher/app/build.gradle.
+launcher/devices/

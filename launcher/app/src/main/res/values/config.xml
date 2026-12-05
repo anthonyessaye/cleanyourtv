@@ -18,11 +18,10 @@
 
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
-        <item>com.smarterspro.smartersprotv</item>
-        <item>org.smarttube.stable</item>
-        <item>com.anthonyessaye.opentv</item>
-        <item>com.spotify.tv.android</item>
-        <item>com.dvbfinder.dvbplayer</item>
+        <item>com.netflix.ninja</item>
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.google.android.youtube.tv</item>
+        <item>in.startv.hotstar</item>
     </string-array>
     <!-- With fewer dock_apps than columns (or a dock app that is not installed), the free dock slots take
          the first grid apps, so the dock never shows a gap. false leaves them empty (#162); a theme can
@@ -36,7 +35,7 @@
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
-    <string name="live_tv_package" translatable="false">com.tcl.tv</string>
+    <string name="live_tv_package" translatable="false">com.mediatek.wwtv.tvcenter</string>
 
     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
@@ -94,7 +93,6 @@
     <!-- A tile's artwork instead of the app's banner: "package=drawable", a banner_* drawable bundled with the
          launcher (res/drawable). banner_tv is a magenta field with the Live TV glyph. -->
     <string-array name="app_banners">
-        <item>com.dvbfinder.dvbplayer=banner_dvbplayer</item>
     </string-array>
 
     <!-- TVs with no TvInputManager have no HDMI list to read, but their own source-selection panel
@@ -187,7 +185,6 @@
          a temporary `Log.d` in the helper's `onKeyEvent`: `getKeyCode()`, `getScanCode()`, `getDeviceId()`, read
          after a HOME_KEY_SERVICE=1 rebuild. Leave empty to omit. -->
     <integer-array name="settings_key_keycodes">
-        <item>83</item>
     </integer-array>
     <!-- What those Settings buttons open: false, the TV's Settings; true, a small glass panel at the top right
          with TV settings, Display, Network, Apps (re-enable an app) and Launcher settings, over whatever is on screen.
@@ -248,10 +245,6 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
-        <item>scan:242:com.smarterspro.smartersprotv</item>
-        <item>scan:245:org.smarttube.stable</item>
-        <item>scan:752:net.mbc.shahidTV</item>
-        <item>scan:365:com.tcl.tv</item>
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
@@ -428,7 +421,7 @@
 
     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
-    <integer name="columns">5</integer>
+    <integer name="columns">4</integer>
 
     <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
     <bool name="animations">true</bool>
@@ -457,7 +450,6 @@
          (many China-market TVs, e.g. Coocaa 8R145), a fresh Home with app_library on would otherwise be
          nearly empty. Empty (off) by default, so existing setups change nothing. -->
     <string-array name="library_apps" translatable="false">
-        <item>com.dvbfinder.dvbplayer</item>
     </string-array>
 
     <!-- Packages the App library catalogue never offers, even with app_library on (config.xml
@@ -504,8 +496,8 @@
     <!-- Where the TV is, in decimal degrees, so the sky's sunrise and sunset glows follow the real sun
          (computed on the TV, no network). Empty: a fixed temperate day, sunset glow around 19:00.
          Vilnius: 54.69 and 25.28. -->
-    <string name="latitude" translatable="false">33.89</string>
-    <string name="longitude" translatable="false">35.50</string>
+    <string name="latitude" translatable="false"></string>
+    <string name="longitude" translatable="false"></string>
 
     <!-- Local additions (not upstream). bing_wallpapers: download Bing's recent daily images into wallpapers/ and rotate
          them (needs INTERNET); rotation and dim are the defaults when no theme sets wallpaper_rotation_minutes or
@@ -519,7 +511,7 @@
     <bool name="weather_fahrenheit">false</bool>
     <!-- Local addition: top_power, a line under the weather with Home Assistant entities (the breaker box's power
          meter). Off until launcher/ha-power.sh pushes the server, token and entity ids; see TopPower. -->
-    <bool name="top_power">true</bool>
+    <bool name="top_power">false</bool>
     <!-- OK on the weather line opens this app (the Weather add-on); empty or missing makes the line plain text. -->
     <string name="weather_app" translatable="false">io.github.sumyabazar1.weather</string>
 
